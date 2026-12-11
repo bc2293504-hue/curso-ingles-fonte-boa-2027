@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#123b70">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curso de Inglês Fonte Boa 2027</title>
+
+<style>
+*{box-sizing:border-box}
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#123b70">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+body{margin:0;background:#eef3f8;color:#172033;font-family:Arial,sans-serif}
+header{background:#123c69;color:white;text-align:center;padding:24px 12px}
+main{max-width:900px;margin:auto;padding:14px}
+.panel{background:white;padding:16px;margin-bottom:15px;border-radius:13px;box-shadow:0 2px 8px #0001}
+h2{color:#123c69}
+input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ccd5df;border-radius:8px;font-size:16px}
+button{background:#145da0;color:white;border:0;cursor:pointer}
+button.green{background:#16834a}
+button.gray{background:#475569}
+button:disabled{opacity:.5}
+.progressbar{height:14px;background:#dbe3ed;border-radius:20px;overflow:hidden}
+.progressfill{height:100%;background:#16834a;width:0}
+.stat{background:#f1f6fc;padding:12px;border-radius:8px;margin:8px 0}
+.lesson{padding:12px;border:1px solid #dbe3ed;border-radius:9px;margin:10px 0}
+.english{font-size:20px;font-weight:bold;color:#145da0}
+.pron{color:#64748b;font-style:italic}
+.translation{color:#166534}
+.certificate{border:8px double #b58b36;padding:25px;text-align:center;background:#fffdf5;color:#24364b;margin-top:15px}
+.certificate h2{font-size:27px;color:#9a7020}
+.certificate .student{font-size:25px;font-weight:bold;margin:22px 0}
+.small{font-size:13px;color:#64748b}
+footer{text-align:center;padding:20px;color:#64748b}
+@media print{
+ body{background:white}
+ body *{visibility:hidden}
+ #certificateArea,#certificateArea *{visibility:visible}
+ #certificateArea{position:absolute;left:0;top:0;width:100%;margin:0}
+ .certificate{min-height:90vh;display:flex;flex-direction:column;justify-content:center}
+}
+</style>
+</head>
+
+<body>
+<header>
+<h1>FONTE BOA AMAZONAS</h1>
+<p>Curso de Inglês Falado pelos Nativos — 2027</p>
+</header>
+
+<main>
+
+<section class="panel">
+<h2>👨‍🎓 Painel do aluno</h2>
+<label>Nome para o certificado</label>
+<input id="studentName" placeholder="Digite seu nome completo">
+<button onclick="saveName()">Salvar nome</button>
+<p id="nameStatus" class="small">Nome ainda não salvo.</p>
+</section>
+
+<section class="panel">
+<h2>📊 Meu desempenho geral</h2>
+<div class="stat" id="totalLessons">Aulas concluídas: 0</div>
+<div class="progressbar"><div class="progressfill" id="totalBar"></div></div>
+<div class="stat" id="quizAverage">Média das avaliações: ainda não há avaliações.</div>
+<div class="stat" id="certificateCount">Certificados liberados: 0</div>
+</section>
+
+<section class="panel">
+<h2>🎓 Progresso por nível</h2>
+<div id="levelDashboard"></div>
+</section>
+
+<section class="panel">
+<h2>📚 Aulas</h2>
+<select id="levelFilter" onchange="showLessons()">
+<option value="Todos">Todos os níveis</option>
+<option value="Iniciante">Iniciante</option>
+<option value="Básico">Básico</option>
+<option value="Intermediário">Intermediário</option>
+<option value="Avançado">Avançado</option>
+</select>
+<div id="lessons"></div>
+</section>
+
+<section class="panel">
+<h2>📝 Avaliação do curso</h2>
+<p>Responda às perguntas e finalize para registrar sua nota.</p>
+<select id="quizLevel">
+<option value="Iniciante">Avaliação — Iniciante</option>
+<option value="Básico">Avaliação — Básico</option>
+<option value="Intermediário">Avaliação — Intermediário</option>
+<option value="Avançado">Avaliação — Avançado</option>
+</select>
+<button onclick="startQuiz()">Começar avaliação</button>
+<div id="quizArea"></div>
+</section>
+
+<section class="panel">
+<h2>📜 Histórico de avaliações</h2>
+<div id="history"></div>
+</section>
+
+<section class="panel">
+<h2>🏅 Certificados</h2>
+<p>Conclua todas as aulas de um nível para liberar seu certificado de conclusão daquele nível.</p>
+<select id="certificateLevel">
+<option value="Iniciante">Iniciante</option>
+<option value="Básico">Básico</option>
+<option value="Intermediário">Intermediário</option>
+<option value="Avançado">Avançado</option>
+</select>
+<button class="green" onclick="makeCertificate()">Verificar certificado</button>
+<div id="certificateMessage" class="stat">Selecione um nível.</div>
+
+<div id="certificateArea"></div>
+<button id="printButton" style="display:none" onclick="window.print()">Imprimir / Salvar como PDF</button>
+</section>
+
+<section class="panel">
+<h2>💾 Dados do aluno</h2>
+<p class="small">Os dados desta versão ficam salvos no armazenamento local deste navegador. Eles não são enviados para uma conta online.</p>
+<button class="gray" onclick="exportData()">Exportar meus dados</button>
+<button class="gray" onclick="importData()">Importar dados</button>
+<input type="file" id="importFile" accept=".json" style="display:none">
+</section>
+
+</main>
+
+<footer>
+FONTE BOA AMAZONAS 2027<br>
+Painel de aprendizagem de inglês.
+</footer>
+
+<script>
+const levels=["Iniciante","Básico","Intermediário","Avançado"];
+
+const lessons=[
+{level:"Iniciante",category:"Saudações",en:"Hello! How are you?",pron:"Rélou! Ráu ar iú?",pt:"Olá! Como você está?",ex:"Cumprimento comum."},
+{level:"Iniciante",category:"Apresentação",en:"My name is Maria.",pron:"Mai nêim iz Maria.",pt:"Meu nome é Maria.",ex:"Apresente seu nome."},
+{level:"Iniciante",category:"Família",en:"This is my family.",pron:"Dhís iz mai fémili.",pt:"Esta é minha família.",ex:"Fale sobre sua família."},
+{level:"Iniciante",category:"Números",en:"I have two brothers.",pron:"Ai rév tú brâdhers.",pt:"Eu tenho dois irmãos.",ex:"Pratique os números."},
+
+{level:"Básico",category:"Perguntas",en:"Where are you from?",pron:"Uér ar iú frâm?",pt:"De onde você é?",ex:"Pergunta sobre origem."},
+{level:"Básico",category:"Restaurante",en:"I would like some water, please.",pron:"Ai wud láik sâm uóter, plíz.",pt:"Eu gostaria de água, por favor.",ex:"Faça um pedido educado."},
+{level:"Básico",category:"Rotina",en:"I wake up at seven.",pron:"Ai uêik âp ét séven.",pt:"Eu acordo às sete.",ex:"Fale sobre sua rotina."},
+{level:"Básico",category:"Reduções",en:"I want to learn English.",pron:"Ai uónt tchu lârn ínglish.",pt:"Eu quero aprender inglês.",ex:"Want to pode soar como wanna na fala informal."},
+
+{level:"Intermediário",category:"Passado",en:"Yesterday, I visited my friend.",pron:"Iésterdei, ai vízited mai frénd.",pt:"Ontem, visitei meu amigo.",ex:"Visited é o passado de visit."},
+{level:"Intermediário",category:"Futuro",en:"I am going to travel tomorrow.",pron:"Ai âm gôuin tchu trável tumórou.",pt:"Eu vou viajar amanhã.",ex:"Going to expressa planos futuros."},
+{level:"Intermediário",category:"Conversação",en:"Could you explain that again?",pron:"Kud iú eksplêin dhét aguen?",pt:"Você poderia explicar isso novamente?",ex:"Pedido educado."},
+{level:"Intermediário",category:"Reduções",en:"Did you see the movie?",pron:"Dídju sí dhâ múvi?",pt:"Você viu o filme?",ex:"Did you pode soar como didja na fala conectada."},
+
+{level:"Avançado",category:"Expressões",en:"It depends on the situation.",pron:"It dipéndz on dhâ sitchuêishan.",pt:"Depende da situação.",ex:"Expressão comum em conversas."},
+{level:"Avançado",category:"Opiniões",en:"As far as I know, everything is fine.",pron:"Éz far éz ai nôu, évri-thin iz fáin.",pt:"Até onde sei, está tudo bem.",ex:"Introduz algo que você sabe."},
+{level:"Avançado",category:"Conversação",en:"I would rather stay at home tonight.",pron:"Ai wud ráther stêi ét rôum tunáit.",pt:"Eu preferiria ficar em casa esta noite.",ex:"Would rather expressa preferência."},
+{level:"Avançado",category:"Compreensão",en:"Even though it was difficult, we succeeded.",pron:"Íven dhôu it wâz dífikâlt, ui sâksídid.",pt:"Embora tenha sido difícil, nós conseguimos.",ex:"Even though expressa contraste."}
+];
+
+const quizzes={
+"Iniciante":[
+{q:"O que significa Hello?",a:["Olá","Obrigado","Até amanhã"],c:0},
+{q:"O que significa My name is Maria?",a:["Meu nome é Maria","Eu sou estudante","Onde está Maria?"],c:0},
+{q:"Qual palavra significa família?",a:["Family","Water","House"],c:0}
+],
+"Básico":[
+{q:"O que significa Where are you from?",a:["De onde você é?","Onde você trabalha?","Como você está?"],c:0},
+{q:"O que significa I wake up at seven?",a:["Eu durmo às sete","Eu acordo às sete","Eu trabalho às sete"],c:1},
+{q:"O que significa I would like some water?",a:["Eu gostaria de água","Eu quero sair","Eu tenho água"],c:0}
+],
+"Intermediário":[
+{q:"Yesterday significa:",a:["Amanhã","Ontem","Hoje"],c:1},
+{q:"Visited é:",a:["Passado de visit","Futuro de visit","Plural de visit"],c:0},
+{q:"Could you explain that again?",a:["Você poderia explicar isso novamente?","Você quer viajar?","Você está estudando?"],c:0}
+],
+"Avançado":[
+{q:"It depends on the situation significa:",a:["Depende da situação","Está tudo bem","Eu quero viajar"],c:0},
+{q:"Would rather expressa:",a:["Obrigação","Preferência","Proibição"],c:1},
+{q:"Even though significa:",a:["Portanto","Embora","Porque"],c:1}
+]
+};
+
+function readData(key,fallback){
+ try{
+  const value=JSON.parse(localStorage.getItem(key));
+  return value===null?fallback:value;
+ }catch(e){return fallback;}
+}
+
+let completed=readData("fb5_completed",[]);
+let history=readData("fb5_history",[]);
+let studentName=localStorage.getItem("fb5_name")||"";
+let currentQuiz=null;
+let currentQuestion=0;
+let quizScore=0;
+let quizLocked=false;
+
+document.getElementById("studentName").value=studentName;
+
+function saveName(){
+ studentName=document.getElementById("studentName").value.trim();
+ if(!studentName){
+  alert("Digite seu nome primeiro.");
+  return;
+ }
+ localStorage.setItem("fb5_name",studentName);
+ document.getElementById("nameStatus").textContent="Nome salvo: "+studentName;
+}
+
+function showLessons(){
+ const level=document.getElementById("levelFilter").value;
+ const box=document.getElementById("lessons");
+ box.innerHTML="";
+
+ lessons.forEach((l,i)=>{
+  if(level!=="Todos"&&l.level!==level)return;
+
+  const card=document.createElement("div");
+  card.className="lesson";
+
+  const title=document.createElement("h3");
+  title.textContent=l.level+" — "+l.category;
+
+  const en=document.createElement("p");
+  en.className="english";
+  en.textContent=l.en;
+
+  const pron=document.createElement("p");
+  pron.className="pron";
+  pron.textContent="Pronúncia aproximada: "+l.pron;
+
+  const pt=document.createElement("p");
+  pt.className="translation";
+  pt.textContent=l.pt;
+
+  const ex=document.createElement("p");
+  ex.textContent=l.ex;
+
+  const audio=document.createElement("button");
+  audio.textContent="▶ Ouvir inglês";
+  audio.onclick=()=>speak(l.en);
+
+  const done=document.createElement("button");
+  done.className="green";
+  done.textContent=completed.includes(i)?"Concluída ✓":"Marcar como concluída";
+  done.disabled=completed.includes(i);
+  done.onclick=()=>{
+   completed.push(i);
+   saveAll();
+   refresh();
+  };
+
+  card.append(title,en,pron,pt,ex,audio,done);
+  box.appendChild(card);
+ });
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  alert("Áudio não disponível.");
+  return;
+ }
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang="en-US";
+ u.rate=0.85;
+ speechSynthesis.speak(u);
+}
+
+function saveAll(){
+ localStorage.setItem("fb5_completed",JSON.stringify(completed));
+ localStorage.setItem("fb5_history",JSON.stringify(history));
+}
+
+function levelCount(level){
+ const indices=lessons.map((l,i)=>l.level===level?i:-1).filter(i=>i>=0);
+ const done=indices.filter(i=>completed.includes(i)).length;
+ return {done,total:indices.length,complete:done===indices.length};
+}
+
+function refresh(){
+ const total=lessons.length;
+ const done=completed.length;
+ const pct=Math.round(done/total*100);
+
+ document.getElementById("totalLessons").textContent=
+ "Aulas concluídas: "+done+" de "+total+" ("+pct+"%)";
+
+ document.getElementById("totalBar").style.width=pct+"%";
+
+ const average=history.length?
+  Math.round(history.reduce((sum,h)=>sum+h.percent,0)/history.length):null;
+
+ document.getElementById("quizAverage").textContent=
+ average===null?"Média das avaliações: ainda não há avaliações.":
+ "Média das avaliações: "+average+"%";
+
+ const count=levels.filter(l=>levelCount(l).complete).length;
+ document.getElementById("certificateCount").textContent=
+ "Níveis concluídos e certificados disponíveis: "+count;
+
+ const box=document.getElementById("levelDashboard");
+ box.innerHTML="";
+
+ levels.forEach(level=>{
+  const data=levelCount(level);
+  const p=Math.round(data.done/data.total*100);
+  const div=document.createElement("div");
+  div.className="stat";
+  div.textContent=level+": "+data.done+"/"+data.total+" aulas ("+p+"%)";
+  box.appendChild(div);
+ });
+
+ showHistory();
+}
+
+function startQuiz(){
+ const level=document.getElementById("quizLevel").value;
+ currentQuiz=quizzes[level];
+ currentQuestion=0;
+ quizScore=0;
+ showQuestion();
+}
+
+function showQuestion(){
+ const box=document.getElementById("quizArea");
+ box.innerHTML="";
+
+ if(currentQuestion>=currentQuiz.length){
+  finishQuiz();
+  return;
+ }
+
+ quizLocked=false;
+ const q=currentQuiz[currentQuestion];
+
+ const title=document.createElement("h3");
+ title.textContent="Pergunta "+(currentQuestion+1)+" de "+currentQuiz.length;
+
+ const question=document.createElement("p");
+ question.textContent=q.q;
+
+ box.append(title,question);
+
+ q.a.forEach((answer,i)=>{
+  const btn=document.createElement("button");
+  btn.className="gray";
+  btn.textContent=answer;
+
+  btn.onclick=()=>{
+   if(quizLocked)return;
+   quizLocked=true;
+
+   if(i===q.c){
+    quizScore++;
+    result.textContent="Resposta correta!";
+   }else{
+    result.textContent="Resposta incorreta. Resposta correta: "+q.a[q.c];
+   }
+
+   next.disabled=false;
+  };
+
+  box.appendChild(btn);
+ });
+
+ const result=document.createElement("p");
+ result.className="stat";
+ result.textContent="Escolha uma resposta.";
+ box.appendChild(result);
+
+ const next=document.createElement("button");
+ next.textContent="Continuar";
+ next.disabled=true;
+ next.onclick=()=>{
+  currentQuestion++;
+  showQuestion();
+ };
+ box.appendChild(next);
+}
+
+function finishQuiz(){
+ const percent=Math.round(quizScore/currentQuiz.length*100);
+ const level=document.getElementById("quizLevel").value;
+
+ const attempt={
+  level:level,
+  score:quizScore,
+  total:currentQuiz.length,
+  percent:percent,
+  date:new Date().toLocaleString("pt-BR")
+ };
+
+ history.unshift(attempt);
+ saveAll();
+ refresh();
+
+ document.getElementById("quizArea").innerHTML=
+ "<div class='stat'><h3>Avaliação finalizada!</h3>"+
+ "<p>Nível: "+level+"</p>"+
+ "<p>Acertos: "+quizScore+" de "+currentQuiz.length+"</p>"+
+ "<p>Resultado: "+percent+"%</p></div>"+
+ "<button onclick='startQuiz()'>Refazer avaliação</button>";
+}
+
+function showHistory(){
+ const box=document.getElementById("history");
+ box.innerHTML="";
+
+ if(history.length===0){
+  box.textContent="Nenhuma avaliação realizada.";
+  return;
+ }
+
+ history.forEach(h=>{
+  const div=document.createElement("div");
+  div.className="stat";
+  div.textContent=h.date+" — "+h.level+": "+h.score+"/"+h.total+" acertos ("+h.percent+"%)";
+  box.appendChild(div);
+ });
+}
+
+function makeCertificate(){
+ const level=document.getElementById("certificateLevel").value;
+ const data=levelCount(level);
+ const message=document.getElementById("certificateMessage");
+ const area=document.getElementById("certificateArea");
+ const print=document.getElementById("printButton");
+
+ area.innerHTML="";
+ print.style.display="none";
+
+ if(!studentName){
+  message.textContent="Primeiro, digite e salve seu nome no painel do aluno.";
+  return;
+ }
+
+ if(!data.complete){
+  message.textContent=
+   "Certificado ainda não liberado. Você concluiu "+data.done+
+   " de "+data.total+" aulas de "+level+".";
+  return;
+ }
+
+ message.textContent="Parabéns! Certificado de conclusão liberado.";
+
+ const certificate=document.createElement("div");
+ certificate.className="certificate";
+
+ const title=document.createElement("h2");
+ title.textContent="CERTIFICADO DE CONCLUSÃO";
+
+ const brand=document.createElement("h3");
+ brand.textContent="FONTE BOA AMAZONAS 2027";
+
+ const text1=document.createElement("p");
+ text1.textContent="Certificamos que";
+
+ const name=document.createElement("div");
+ name.className="student";
+ name.textContent=studentName;
+
+ const text2=document.createElement("p");
+ text2.textContent="concluiu as aulas do nível";
+
+ const levelName=document.createElement("h2");
+ levelName.textContent=level;
+
+ const date=document.createElement("p");
+ date.textContent="Data de emissão: "+new Date().toLocaleDateString("pt-BR");
+
+ const note=document.createElement("p");
+ note.className="small";
+ note.textContent="Certificado de conclusão interno da plataforma de aprendizagem Fonte Boa Amazonas. Não equivale a diploma ou certificação oficial.";
+
+ certificate.append(brand,title,text1,name,text2,levelName,date,note);
+ area.appendChild(certificate);
+ print.style.display="block";
+}
+
+function exportData(){
+ const data={
+  name:studentName,
+  completed:completed,
+  history:history
+ };
+
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="meus-dados-curso-fonte-boa.json";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+function importData(){
+ document.getElementById("importFile").click();
+}
+
+document.getElementById("importFile").addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file)return;
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+
+   if(!Array.isArray(data.completed)||!Array.isArray(data.history)){
+    throw new Error("Arquivo inválido");
+   }
+
+   completed=data.completed.filter(i=>
+    Number.isInteger(i)&&i>=0&&i<lessons.length
+   );
+
+   history=data.history.filter(h=>
+    h&&levels.includes(h.level)&&
+    Number.isFinite(h.percent)&&
+    Number.isFinite(h.score)&&
+    Number.isFinite(h.total)&&
+    typeof h.date==="string"
+   );
+
+   if(typeof data.name==="string"){
+    studentName=data.name;
+    localStorage.setItem("fb5_name",studentName);
+    document.getElementById("studentName").value=studentName;
+   }
+
+   saveAll();
+   refresh();
+   showLessons();
+   alert("Dados importados com sucesso!");
+
+  }catch(e){
+   alert("Não foi possível importar. Verifique o arquivo.");
+  }
+ };
+
+ reader.readAsText(file);
+});
+
+if(studentName){
+ document.getElementById("nameStatus").textContent="Nome salvo: "+studentName;
+}
+
+showLessons();
+refresh();
+</script>
+</body>
+</html>
